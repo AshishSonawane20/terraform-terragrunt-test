@@ -1,0 +1,22 @@
+---
+- name: Terraform via AAP
+  hosts: localhost
+  connection: local
+  vars:
+    terraform_dir: "{{ terraform_dir | default('.') }}"
+    tf_state: "{{ tf_state | default('planned') }}"  # planned|present|absent
+  tasks:
+    - name: Debug incoming webhook info
+      debug:
+        msg:
+          event: "{{ awx_webhook_event_type | default('manual') }}"
+          branch: "{{ awx_webhook_ref | default('main') }}"
+          dir: "{{ terraform_dir }}"
+          state: "{{ tf_state }}"
+
+    - name: Run Terraform
+      community.general.terraform:
+        project_path: "{{ terraform_dir }}"
+        state: "{{ tf_state }}"
+        force_init: yes
+        lock: yes
